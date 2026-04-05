@@ -1,0 +1,35 @@
+version: "3.9"
+
+services:
+
+  # ── Number Converter Web App ─────────────────────────────────────────────
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: number_converter
+
+    ports:
+      - "5000:5000"      
+
+    environment:
+      - DB_PATH=/data/aerdryaDataBase.db
+      - FLASK_ENV=development
+
+    volumes:
+      - db_data:/data # persist database data
+      - .:/app  # just for live reload in development
+
+    restart: unless-stopped
+
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+# named volumes
+volumes:
+  db_data:
+    driver: local
